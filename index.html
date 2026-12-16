@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+		<title>KEVIN • Personnel Division</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: #c4c5c3;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #dddeda;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		
+#status-splash {width:86px!important;height:86px!important;transform:translateY(-58px);image-rendering:pixelated}
+#status::after {content:"KEVIN    /    人事处正在调取工牌";font:600 13px monospace;color:#171817;letter-spacing:1px;position:absolute;top:50%;left:0;right:0;text-align:center}
+#status-progress {position:absolute;width:210px;top:calc(50% + 35px);height:5px;accent-color:#343635}
+</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	<meta name="theme-color" content="#c9c9c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KEVIN">
+<meta name="description" content="员工优化计划。用五周把一位员工锻造成 Kevin，转正后挑战无尽加班。">
+<link rel="manifest" href="index.webmanifest">
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{background-color:#c9c9c7;background-image:repeating-linear-gradient(135deg,#c4c4c2 0 1px,transparent 1px 4px)}
+#canvas{touch-action:none;-webkit-touch-callout:none}
+#phone{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:grid;place-items:center}
+#turn{display:none;position:fixed;inset:0;background:#cacac8;color:#181918;align-items:center;justify-content:center;flex-direction:column;font:600 16px system-ui}
+#turn b{font:700 24px monospace;margin:10px}
+#turn i{display:block;border:3px solid;width:29px;height:52px;transform:rotate(15deg);box-shadow:inset 0 -7px #333}
+#status{z-index:2}
+#status::after{content:"KEVIN OS   /   正在载入员工档案";top:calc(50% + 16px)}
+#status-progress{top:calc(50% + 52px);width:min(72vw,280px);height:10px}
+#status-progress::-webkit-progress-bar{background:#b6b6b3}
+#status-progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#255650 0 7px,transparent 7px 9px)}
+#status-notice{font:14px system-ui;border:2px solid #151515;background:#fff;color:#8c2724;border-radius:0}
+#status.error::after,#status.error img{display:none}
+</style>
+</head>
+	<body>
+		<div id="phone"><canvas id="canvas" aria-label="Kevin 员工优化计划">
+			Your browser does not support the canvas tag.
+		</canvas></div><div id="turn"><i></i><b>KEVIN OS</b>请竖屏继续，游戏已暂停</div>
+
+		<noscript>
+			需要开启 JavaScript 才能入职。
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2348100,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+// Keep a fixed 2:1 simulation space and let the browser handle the safe area.
+window.KevinPocket={paused:false};
+(()=>{
+const pocket=window.KevinPocket, c=document.getElementById('canvas'), box=document.getElementById('phone');
+const touch=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
+function layout(){
+ const w=box.clientWidth,h=box.clientHeight;
+ const landscape=touch&&w>h*1.1&&h<600;
+ document.getElementById('turn').style.display=landscape?'flex':'none';
+ pocket.paused=document.hidden||landscape;
+ if(!touch)return;
+ const scale=Math.min(w/420,h/840);
+ c.style.width=Math.round(Math.min(w,scale*440))+'px';
+ c.style.height=Math.round(Math.min(h,scale*864))+'px';
+}
+if(touch){
+ GODOT_CONFIG.canvasResizePolicy=0;
+ c.width=840;c.height=1680;
+}
+layout();
+new ResizeObserver(layout).observe(box);
+window.addEventListener('resize',layout);
+document.addEventListener('visibilitychange',layout);
+c.addEventListener('contextmenu',e=>e.preventDefault());
+c.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+})();
+
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+        statusOverlay.classList.add("error");
+        statusOverlay.onclick=()=>location.reload();
+        err="游戏载入失败，轻触重试。请使用最新版 Safari 或 Chrome。";
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
